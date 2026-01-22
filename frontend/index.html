@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phone Number Verification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 450px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f7f9fc;
+            color: #667eea;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .status-card {
+            background: #f7f9fc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .status-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .status-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .status-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .timer {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .timer.warning {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .link:hover {
+            text-decoration: underline;
+        }
+
+        .text-center {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .code-input {
+            font-size: 24px;
+            letter-spacing: 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Phone Verification</h1>
+        <p class="subtitle">Secure your account with SMS verification</p>
+
+        <div id="alerts"></div>
+
+        <!-- Step 1: Register -->
+        <div id="step-register" class="step active">
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="reg-phone">Phone Number</label>
+                    <input type="tel" id="reg-phone" placeholder="+1234567890" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-name">Name (Optional)</label>
+                    <input type="text" id="reg-name" placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" placeholder="••••••••" required minlength="6">
+                </div>
+                <button type="submit" class="btn">Create Account</button>
+            </form>
+            <div class="text-center">
+                Already have an account? <a href="#" class="link" onclick="showLogin()">Login</a>
+            </div>
+        </div>
+
+        <!-- Step 2: Login -->
+        <div id="step-login" class="step">
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="login-phone">Phone Number</label>
+                    <input type="tel" id="login-phone" placeholder="+1234567890" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn">Login</button>
+            </form>
+            <div class="text-center">
+                Don't have an account? <a href="#" class="link" onclick="showRegister()">Register</a>
+            </div>
+        </div>
+
+        <!-- Step 3: Send Verification Code -->
+        <div id="step-send-code" class="step">
+            <div class="status-card">
+                <div class="status-item">
+                    <span class="status-label">Phone Number:</span>
+                    <span class="status-value" id="user-phone">-</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Status:</span>
+                    <span class="badge badge-warning">Not Verified</span>
+                </div>
+            </div>
+            <button class="btn" onclick="sendVerificationCode()">Send Verification Code</button>
+            <button class="btn btn-secondary" onclick="logout()">Logout</button>
+        </div>
+
+        <!-- Step 4: Verify Code -->
+        <div id="step-verify-code" class="step">
+            <div class="alert alert-info">
+                A 6-digit verification code has been sent to your phone.
+            </div>
+            <div class="timer" id="timer"></div>
+            <form id="verifyForm">
+                <div class="form-group">
+                    <label for="verify-code">Verification Code</label>
+                    <input type="text" id="verify-code" class="code-input" placeholder="000000" required maxlength="6"
+                        pattern="\d{6}">
+                </div>
+                <button type="submit" class="btn">Verify Code</button>
+                <button type="button" class="btn btn-secondary" onclick="showSendCode()">Request New Code</button>
+            </form>
+        </div>
+
+        <!-- Step 5: Success -->
+        <div id="step-success" class="step">
+            <div class="alert alert-success">
+                ✓ Phone number verified successfully!
+            </div>
+            <div class="status-card">
+                <div class="status-item">
+                    <span class="status-label">Phone Number:</span>
+                    <span class="status-value" id="verified-phone">-</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Status:</span>
+                    <span class="badge badge-success">Verified ✓</span>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_URL = 'http://localhost:3000/api'; // Change to your API URL
+        let authToken = '';
+        let currentPhone = '';
+        let timerInterval = null;
+
+        // Show/Hide steps
+        function showStep(stepId) {
+            document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+            document.getElementById(stepId).classList.add('active');
+        }
+
+        function showRegister() {
+            showStep('step-register');
+            clearAlerts();
+        }
+
+        function showLogin() {
+            showStep('step-login');
+            clearAlerts();
+        }
+
+        function showSendCode() {
+            showStep('step-send-code');
+            clearAlerts();
+            stopTimer();
+        }
+
+        // Alert functions
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            document.getElementById('alerts').appendChild(alertDiv);
+            setTimeout(() => alertDiv.remove(), 5000);
+        }
+
+        function clearAlerts() {
+            document.getElementById('alerts').innerHTML = '';
+        }
+
+        // Timer functions
+        function startTimer(expiryTime) {
+            stopTimer();
+            const endTime = new Date(expiryTime).getTime();
+
+            timerInterval = setInterval(() => {
+                const now = new Date().getTime();
+                const distance = endTime - now;
+
+                if (distance < 0) {
+                    stopTimer();
+                    document.getElementById('timer').innerHTML = '<span class="warning">Code expired. Please request a new one.</span>';
+                    return;
+                }
+
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                const timerEl = document.getElementById('timer');
+                timerEl.textContent = `Code expires in: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+                timerEl.className = distance < 30000 ? 'timer warning' : 'timer';
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // API calls
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+
+            if (authToken) {
+                options.headers['Authorization'] = `Bearer ${authToken}`;
+            }
+
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+
+            const response = await fetch(`${API_URL}${endpoint}`, options);
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Request failed');
+            }
+
+            return result;
+        }
+
+        // Register
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('.btn');
+            const originalText = btn.textContent;
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="loading"></span>Creating account...';
+
+                const phone = document.getElementById('reg-phone').value;
+                const name = document.getElementById('reg-name').value;
+                const password = document.getElementById('reg-password').value;
+
+                const result = await apiCall('/auth/register', 'POST', { phoneNumber: phone, name, password });
+
+                authToken = result.data.token;
+                currentPhone = phone;
+                document.getElementById('user-phone').textContent = phone;
+
+                showAlert('Account created successfully!', 'success');
+                showStep('step-send-code');
+            } catch (error) {
+                showAlert(error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        });
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('.btn');
+            const originalText = btn.textContent;
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="loading"></span>Logging in...';
+
+                const phone = document.getElementById('login-phone').value;
+                const password = document.getElementById('login-password').value;
+
+                const result = await apiCall('/auth/login', 'POST', { phoneNumber: phone, password });
+
+                authToken = result.data.token;
+                currentPhone = phone;
+
+                if (result.data.user.isPhoneVerified) {
+                    document.getElementById('verified-phone').textContent = phone;
+                    showAlert('Welcome back!', 'success');
+                    showStep('step-success');
+                } else {
+                    document.getElementById('user-phone').textContent = phone;
+                    showAlert('Login successful!', 'success');
+                    showStep('step-send-code');
+                }
+            } catch (error) {
+                showAlert(error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        });
+
+        // Send verification code
+        async function sendVerificationCode() {
+            const btn = event.target;
+            const originalText = btn.textContent;
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="loading"></span>Sending code...';
+                clearAlerts();
+
+                const result = await apiCall('/verification/send', 'POST', { phoneNumber: currentPhone });
+
+                showAlert('Verification code sent!', 'success');
+                showStep('step-verify-code');
+                startTimer(result.data.expiryTime);
+            } catch (error) {
+                showAlert(error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        }
+
+        // Verify code
+        document.getElementById('verifyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('.btn');
+            const originalText = btn.textContent;
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="loading"></span>Verifying...';
+
+                const code = document.getElementById('verify-code').value;
+
+                const result = await apiCall('/verification/verify', 'POST', { phoneNumber: currentPhone, code });
+
+                stopTimer();
+                document.getElementById('verified-phone').textContent = currentPhone;
+                showAlert('Phone verified successfully!', 'success');
+                showStep('step-success');
+            } catch (error) {
+                showAlert(error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        });
+
+        // Logout
+        function logout() {
+            authToken = '';
+            currentPhone = '';
+            stopTimer();
+            clearAlerts();
+            document.getElementById('registerForm').reset();
+            document.getElementById('loginForm').reset();
+            document.getElementById('verifyForm').reset();
+            showStep('step-register');
+        }
+    </script>
+</body>
+
+</html>
